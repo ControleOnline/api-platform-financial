@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface
 as Security;
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\RequestStack;
 use ControleOnline\Entity\Status;
 use ControleOnline\Entity\Wallet;
@@ -439,6 +440,10 @@ class InvoiceService
 
     public function securityFilter(QueryBuilder $queryBuilder, $resourceClass = null, $applyTo = null, $rootAlias = null): void
     {
+        // The current request, not the one of construction time: in a worker this service is built before
+        // the job pushes its request (MCP queries of the AI, app-community#1768).
+        $query = ($this->requestStack->getCurrentRequest() ?? $this->request)?->query ?? new InputBag();
+
 
         $companies = array_map(
             static fn (People $company): int => (int) $company->getId(),
@@ -450,7 +455,7 @@ class InvoiceService
             return;
         }
 
-        if ($order = $this->request->query->get('orderId', null)) {
+        if ($order = $query->get('orderId', null)) {
             $queryBuilder->join(sprintf('%s.order', $rootAlias), 'OrderInvoice');
             $queryBuilder->andWhere(sprintf('OrderInvoice.order IN(:order)', $rootAlias, $rootAlias));
             $queryBuilder->setParameter('order', $order);
@@ -459,22 +464,22 @@ class InvoiceService
         $queryBuilder->andWhere(sprintf('(%s.payer IN(:companies) OR %s.receiver IN(:companies))', $rootAlias, $rootAlias));
         $queryBuilder->setParameter('companies', $companies);
 
-        if ($payer = $this->request->query->get('payer', null)) {
+        if ($payer = $query->get('payer', null)) {
             $queryBuilder->andWhere(sprintf('%s.payer IN(:payer)', $rootAlias));
             $queryBuilder->setParameter('payer', (int) preg_replace("/[^0-9]/", "", $payer));
         }
 
-        if ($receiver = $this->request->query->get('receiver', null)) {
+        if ($receiver = $query->get('receiver', null)) {
             $queryBuilder->andWhere(sprintf('%s.receiver IN(:receiver)', $rootAlias));
             $queryBuilder->setParameter('receiver', (int) preg_replace("/[^0-9]/", "", $receiver));
         }
 
-        $ownTransfers = $this->request->query->get('ownTransfers', null);
+        $ownTransfers = $query->get('ownTransfers', null);
         if (in_array($ownTransfers, ['1', 1, true, 'true'], true)) {
             $queryBuilder->andWhere(sprintf('%s.payer = %s.receiver', $rootAlias, $rootAlias));
         }
 
-        $excludeOwnTransfers = $this->request->query->get('excludeOwnTransfers', null);
+        $excludeOwnTransfers = $query->get('excludeOwnTransfers', null);
         if (in_array($excludeOwnTransfers, ['1', 1, true, 'true'], true)) {
             $queryBuilder->andWhere(sprintf('(%s.payer IS NULL OR %s.receiver IS NULL OR %s.payer <> %s.receiver)', $rootAlias, $rootAlias, $rootAlias, $rootAlias));
         }
