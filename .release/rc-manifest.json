@@ -1,14 +1,14 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.11",
   "rc": 1,
-  "branch": "rc/1.0.7-rc.1",
-  "baseMaster": "db11f31556edd13250cc1cd610203deaf87d80ae",
+  "branch": "rc/1.0.11-rc.1",
+  "baseMaster": "f729285a85c0556af6e12ab0c24a0d36c95f92ab",
+  "baseTag": "v1.0.10",
   "tasks": [
-    133
+    1768
   ],
-  "taskRepository": "ControleOnline/ui-common",
+  "frozen": true,
   "repositories": {
-    "ControleOnline/api-platform-financial": "a6ea6c97ba09831d0d419cef01c820f44cb7dffc"
-  },
-  "frozen": true
+    "ControleOnline/api-platform-financial": "86aa9b25792e329f33ae6aa0ab7ec8716e51c1b1"
+  }
 }
