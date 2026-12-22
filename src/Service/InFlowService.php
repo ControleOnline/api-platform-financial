@@ -2,6 +2,7 @@
 
 namespace ControleOnline\Service;
 
+use ControleOnline\Library\CashEffect;
 use ControleOnline\Entity\Device;
 use ControleOnline\Entity\DeviceConfig;
 use ControleOnline\Entity\Invoice;
@@ -36,6 +37,7 @@ class InFlowService
     JOIN device d ON d.id = i.device_id
     WHERE
         1 = 1 
+        AND ' . CashEffect::sql('i') . '
         AND i.receiver_id = :provider
         AND d.device = :device ';
         if ($deviceConfig && !empty($deviceConfig['cash-wallet-open-id']) && $deviceConfig['cash-wallet-open-id'] > 0)
@@ -83,7 +85,7 @@ class InFlowService
         $sql .= $this->getSubquery($deviceConfig);
         $sql .= ') sub
             JOIN order_invoice oi ON oi.order_id = sub.order_id
-            JOIN invoice i ON i.id = oi.invoice_id
+            JOIN invoice i ON i.id = oi.invoice_id AND ' . CashEffect::sql('i') . '
             LEFT JOIN wallet dw ON i.destination_wallet_id = dw.id
             LEFT JOIN payment_type pt ON i.payment_type_id = pt.id
             LEFT JOIN wallet ow ON i.source_wallet_id = ow.id

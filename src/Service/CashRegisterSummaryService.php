@@ -3,6 +3,7 @@
 namespace ControleOnline\Service;
 
 use ControleOnline\Entity\People;
+use ControleOnline\Library\CashEffect;
 use ControleOnline\Entity\PeopleLink;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -100,7 +101,8 @@ class CashRegisterSummaryService
         $where = " WHERE i.receiver_id = :company
                    AND i.invoice_type IN ('invoice', 'payment')
                    AND i.invoice_date >= :start
-                   AND i.invoice_date < :end";
+                   AND i.invoice_date < :end
+                   AND " . CashEffect::sql('i');
 
         if ($device) {
             $where .= ' AND i.device_id IN (SELECT dv.id FROM device dv WHERE dv.device = :device)';
