@@ -10,6 +10,7 @@ use Doctrine\ORM\Query\ResultSetMapping;
 
 use ControleOnline\Entity\Invoice;
 use ControleOnline\Entity\People;
+use ControleOnline\Library\CashEffect;
 
 /**
  * @method Invoice|null find($id, $lockMode = null, $lockVersion = null)
@@ -37,6 +38,7 @@ class InvoiceRepository extends ServiceEntityRepository
             INNER JOIN payment_type PT ON PT.id = I.payment_type_id
             WHERE I.receiver_id = :people_id
             AND I.invoice_date BETWEEN :start_date AND :end_date
+            AND " . CashEffect::sql('I') . "
             GROUP BY PT.payment_type";
 
         $conn = $this->getEntityManager()->getConnection();
